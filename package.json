@@ -1,6 +1,6 @@
 {
   "name": "@beauraines/node-helpers",
-  "version": "5.4.49",
+  "version": "5.4.50",
   "description": "Collection of node helpers",
   "main": "index.js",
   "repository": {
