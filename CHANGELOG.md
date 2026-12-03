@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.4.52](https://github.com/beauraines/node-helpers/compare/v5.4.51...v5.4.52) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump azure-devops-node-api from 15.1.2 to 17.0.2 ([#251](https://github.com/beauraines/node-helpers/issues/251)) ([2c4ab8b](https://github.com/beauraines/node-helpers/commit/2c4ab8b57982689db4f7f6af10d84c3eb6994361))
+
 ### [5.4.51](https://github.com/beauraines/node-helpers/compare/v5.4.50...v5.4.51) (2026-12-03)
 
 ### [5.4.50](https://github.com/beauraines/node-helpers/compare/v5.4.49...v5.4.50) (2026-12-01)
