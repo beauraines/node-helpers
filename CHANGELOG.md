@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.4.53](https://github.com/beauraines/node-helpers/compare/v5.4.52...v5.4.53) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump fast-xml-parser from 5.12.0 to 5.12.1 ([#253](https://github.com/beauraines/node-helpers/issues/253)) ([12e6c42](https://github.com/beauraines/node-helpers/commit/12e6c429a582508a1f88534b37e844818a68b1bd))
+
 ### [5.4.52](https://github.com/beauraines/node-helpers/compare/v5.4.51...v5.4.52) (2026-12-03)
 
 
