@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [5.4.51](https://github.com/beauraines/node-helpers/compare/v5.4.50...v5.4.51) (2026-12-03)
+
 ### [5.4.50](https://github.com/beauraines/node-helpers/compare/v5.4.49...v5.4.50) (2026-12-01)
 
 ### [5.4.49](https://github.com/beauraines/node-helpers/compare/v5.4.48...v5.4.49) (2026-11-18)
