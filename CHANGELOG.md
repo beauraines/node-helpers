@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project will be documented in this file by [Release Please](https://github.com/googleapis/release-please).
 
 ### [5.4.53](https://github.com/beauraines/node-helpers/compare/v5.4.52...v5.4.53) (2026-12-03)
 
