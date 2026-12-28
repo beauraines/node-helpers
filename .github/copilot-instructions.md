@@ -1,0 +1,16 @@
+# Copilot instructions
+
+## Investigating issues and planning work
+
+- Read the full issue, including comments and linked pull requests, then inspect the current default branch before proposing changes.
+- Verify whether the reported behavior is still present. Check the current implementation and relevant history; a merged pull request or existing code may already resolve the issue even if the issue remains open.
+- Keep the plan aligned with those findings. If the behavior is already fixed, say so and recommend whether the issue can be closed; do not propose reimplementing the fix. Identify any genuinely missing follow-up, such as regression coverage, separately from the reported bug.
+- Do not claim that an issue, pull request, branch, or code change exists or is complete unless you verified that state. Distinguish recommendations from actions actually taken.
+
+## Implementing changes
+
+- Before editing, work on a fresh branch dedicated to the requested change, based on the current default branch. Do not reuse a branch for an unrelated task.
+- Treat authorization for one action narrowly. For example, permission to create a branch does not by itself authorize source edits, commits, or pull requests. If an action is denied, stop that action and its dependent steps; do not retry through a different tool or route.
+- When implementation is authorized, make the smallest change that addresses the verified need, add focused regression coverage, and run the relevant checks.
+- Before opening a pull request, inspect the repository for a pull request template and follow it if present.
+- Report the exact branch, changes, and checks performed. Clearly state anything that was not done or could not be verified.
