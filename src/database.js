@@ -37,9 +37,11 @@ async function writeToDb(data) {
     let query = `insert into qa_burndown (date, qa_review_count, qa_validated_count) values (?,?,?) on conflict do update set qa_review_count = excluded.qa_review_count, qa_validated_count = excluded.qa_validated_count`;
 
     let values = [data.date, data.qa_review_count, data.qa_validated_count];
-    let result = await db.run(query, values);
-    await db.close();
-    return result;
+    try {
+        return await db.run(query, values);
+    } finally {
+        await db.close();
+    }
 
 }
 
@@ -56,6 +58,11 @@ async function writeToDb(data) {
 async function insert(database,table,data,keys) {
     let db = await getDBConnection(database);
 
+    if (!Array.isArray(data) || data.length === 0) {
+        await db.close();
+        return [];
+    }
+
     let fields = Object.keys(data[0]).toString();
     let fieldsCount = Object.keys(data[0]).length;
     let valueSubstitution = Array(fieldsCount).fill('?').toString();
@@ -66,12 +73,12 @@ async function insert(database,table,data,keys) {
     }
     query = query.concat(';');
     let result = []
-    data.forEach(async (row) => {
+    for (const row of data) {
         // TODO add try/catch for SQL error errno and code
         // TODO switch to db.exec() for more meaningful response
         let response = await db.run(query,Object.values(row));
         result.push(response);
-    });
+    }
     await db.close();
     // TODO clean up result
     return result;
@@ -99,8 +106,11 @@ function buildOnConflictStatement(fields,keys) {
 async function query(database,query) {
     let db = await getDBConnection(database);
     // TODO add try/catch for SQL error errno and code
-    let response = await db.all(query);
-    return response;
+    try {
+        return await db.all(query);
+    } finally {
+        await db.close();
+    }
 }
 
 
@@ -108,5 +118,6 @@ module.exports = {
     getDBConnection,
     writeToDb,
     insert,
-    query
+    query,
+    buildOnConflictStatement
 }
