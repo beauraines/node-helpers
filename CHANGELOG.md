@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file by [Release Please](https://github.com/googleapis/release-please).
 
+## [5.4.54](https://github.com/beauraines/node-helpers/compare/v5.4.53...v5.4.54) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump http-cache-semantics from 4.2.0 to 4.3.0 ([#257](https://github.com/beauraines/node-helpers/issues/257)) ([c39f216](https://github.com/beauraines/node-helpers/commit/c39f21646d3883dbe7522c666be6ffc34156ddab))
+
 ### [5.4.53](https://github.com/beauraines/node-helpers/compare/v5.4.52...v5.4.53) (2026-12-03)
 
 
