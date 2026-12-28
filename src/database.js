@@ -1,6 +1,5 @@
-const {homedir} = require('os');
-const sqlite = require('sqlite');
-const sqlite3 = require('sqlite3');
+const os = require('os');
+const {DatabaseSync} = require('node:sqlite');
 const {fileExists} = require('./helpers');
 const path = require('path');
 
@@ -10,18 +9,14 @@ const path = require('path');
  * @returns SQLite database connection
  */
 async function getDBConnection(file) {
-    file = file ? file : path.join(homedir(),'BurnDownStatus.db');
+    file = file ? file : path.join(os.homedir(),'BurnDownStatus.db');
     if (! await fileExists(file)){
         console.error(`${file} not found`);
         // ! Separation of concerns - this should probably not be doing the exiting, but it is.
         // This should return something and the calling script will exit
-        process.exit(1)
+        return process.exit(1);
     }
-    const db = await sqlite.open({
-        filename: file,
-        driver: sqlite3.Database
-    });
-    return db;
+    return new DatabaseSync(file);
 }
 
 /**
@@ -33,14 +28,14 @@ async function getDBConnection(file) {
  */
 async function writeToDb(data) {
     // TODO should take db, query and values as parameters
-    let db = await getDBConnection();
-    let query = `insert into qa_burndown (date, qa_review_count, qa_validated_count) values (?,?,?) on conflict do update set qa_review_count = excluded.qa_review_count, qa_validated_count = excluded.qa_validated_count`;
-
-    let values = [data.date, data.qa_review_count, data.qa_validated_count];
-    let result = await db.run(query, values);
-    await db.close();
-    return result;
-
+    const db = await getDBConnection();
+    const query = `insert into qa_burndown (date, qa_review_count, qa_validated_count) values (?,?,?) on conflict do update set qa_review_count = excluded.qa_review_count, qa_validated_count = excluded.qa_validated_count`;
+    const values = [data.date, data.qa_review_count, data.qa_validated_count];
+    try {
+        return db.prepare(query).run(...values);
+    } finally {
+        db.close();
+    }
 }
 
 /**
@@ -54,27 +49,22 @@ async function writeToDb(data) {
  * @returns {array} A not very useful of responses from the individual insert statements
  */
 async function insert(database,table,data,keys) {
-    let db = await getDBConnection(database);
+    const db = await getDBConnection(database);
+    try {
+        const fields = Object.keys(data[0]).toString();
+        const fieldsCount = Object.keys(data[0]).length;
+        const valueSubstitution = Array(fieldsCount).fill('?').toString();
 
-    let fields = Object.keys(data[0]).toString();
-    let fieldsCount = Object.keys(data[0]).length;
-    let valueSubstitution = Array(fieldsCount).fill('?').toString();
-
-    let query = `insert into ${table}  (${fields}) values (${valueSubstitution})`
-    if (keys) {
-        query = query + buildOnConflictStatement(fields,keys);
+        let query = `insert into ${table}  (${fields}) values (${valueSubstitution})`
+        if (keys) {
+            query = query + buildOnConflictStatement(fields,keys);
+        }
+        query = query.concat(';');
+        const statement = db.prepare(query);
+        return data.map(row => statement.run(...Object.values(row)));
+    } finally {
+        db.close();
     }
-    query = query.concat(';');
-    let result = []
-    data.forEach(async (row) => {
-        // TODO add try/catch for SQL error errno and code
-        // TODO switch to db.exec() for more meaningful response
-        let response = await db.run(query,Object.values(row));
-        result.push(response);
-    });
-    await db.close();
-    // TODO clean up result
-    return result;
 }
 
 /**
@@ -97,10 +87,12 @@ function buildOnConflictStatement(fields,keys) {
 }
 
 async function query(database,query) {
-    let db = await getDBConnection(database);
-    // TODO add try/catch for SQL error errno and code
-    let response = await db.all(query);
-    return response;
+    const db = await getDBConnection(database);
+    try {
+        return db.prepare(query).all();
+    } finally {
+        db.close();
+    }
 }
 
 

@@ -1,77 +1,90 @@
+const fs = require('fs');
 const os = require('os');
-const sqlite = require('sqlite');
-const sqlite3 = require('sqlite3');
-const helpers = require('./helpers');
-const { getDBConnection } = require('./database');
 const path = require('path');
+const { getDBConnection, insert, query, writeToDb } = require('./database');
 
-jest.mock('sqlite');
-jest.mock('os');
-jest.mock('./helpers');
-
+const testDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'database-test-'));
 
 describe('database module', () => {
+    beforeEach(() => {
+        jest.spyOn(os, 'homedir').mockReturnValue(testDirectory);
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    afterAll(() => {
+        fs.rmSync(testDirectory, {recursive: true, force: true});
+    });
+
+    function createDatabase(file = 'test.db') {
+        const database = path.join(testDirectory, file);
+        fs.writeFileSync(database, '');
+        return database;
+    }
 
     it('should exit if the database does not exist', async () => {
-        helpers.fileExists.mockReturnValue(false);
-        console.error = jest.fn()
+        const error = jest.spyOn(console, 'error').mockImplementation(() => {});
         const mockExit = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
+        const missingFile = path.join(testDirectory, 'database-does-not-exist.db');
+        const db = await getDBConnection(missingFile);
 
-        await getDBConnection('/home/database-does-not-exist.db')
-        expect(mockExit).toHaveBeenCalledWith(1)
+        expect(mockExit).toHaveBeenCalledWith(1);
+        expect(error).toHaveBeenCalledWith(`${missingFile} not found`);
+        expect(db).toBeUndefined();
+        expect(fs.existsSync(missingFile)).toBe(false);
+    });
 
-    })
-    
-    it('should open the default database if no file specified', async () => {
-        // mock sqlite.open()
-        // Need `${homedir}/BurnDownStatus.db` or do we mock it?
-        const expectedHomeDir = '/home';
+    it('opens the default database when no file is specified', async () => {
+        const expectedFile = createDatabase('BurnDownStatus.db');
+        const db = await getDBConnection();
 
-        os.homedir.mockReturnValue(expectedHomeDir);
-        // helpers.fileExists.mockResolvedValue(true);
-        helpers.fileExists.mockReturnValue(true);
+        expect(db.prepare('SELECT 1 AS value').get()).toEqual({value: 1});
+        db.close();
+        expect(fs.existsSync(expectedFile)).toBe(true);
+    });
 
+    it('opens the specified database file', async () => {
+        const database = createDatabase('specified.db');
+        const db = await getDBConnection(database);
 
-        const expectedDefaultFile = path.join(os.homedir(),'BurnDownStatus.db')
-        
-        const file = undefined;
-        // call function with null file
-        // eslint-disable-next-line no-unused-vars
-        const db = await getDBConnection(file)
+        expect(db.prepare('SELECT 1 AS value').get()).toEqual({value: 1});
+        db.close();
+    });
 
-        // In theory you should mock the open function and what it returns.
+    it('inserts, upserts, and queries rows using the native connection', async () => {
+        const database = createDatabase();
+        const db = await getDBConnection(database);
+        db.exec('CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT)');
+        db.close();
 
-        // expect that sqlite.open() is called with `${homedir}/BurnDownStatus.db`
-        expect(sqlite.open).toHaveBeenCalledWith({
-            filename: expectedDefaultFile,
-            driver: sqlite3.Database
-        })
-        
-    })
-    
-    it('should open the specified database if a file is specified', async () => {
+        const results = await insert(database, 'items', [
+            {id: 1, name: 'first'},
+            {id: 2, name: 'second'}
+        ], ['id']);
+        await insert(database, 'items', [{id: 1, name: 'updated'}], ['id']);
 
+        expect(results).toHaveLength(2);
+        expect(results[0].changes).toBe(1);
+        await expect(query(database, 'SELECT id, name FROM items ORDER BY id')).resolves.toEqual([
+            {id: 1, name: 'updated'},
+            {id: 2, name: 'second'}
+        ]);
+    });
 
-        const expectedHomeDir = '/home';
-        
-        os.homedir.mockReturnValue(expectedHomeDir);
-        helpers.fileExists.mockReturnValue(true);
+    it('writes and upserts burndown data in the default database', async () => {
+        const database = createDatabase('BurnDownStatus.db');
+        const db = await getDBConnection(database);
+        db.exec('CREATE TABLE qa_burndown (date TEXT PRIMARY KEY, qa_review_count INTEGER, qa_validated_count INTEGER)');
+        db.close();
 
-        const expectedDefaultFile = path.join(os.homedir(),'BurnDownStatus.db')
+        await writeToDb({date: '2026-01-01', qa_review_count: 2, qa_validated_count: 1});
+        await writeToDb({date: '2026-01-01', qa_review_count: 3, qa_validated_count: 2});
 
-        // eslint-disable-next-line no-unused-vars
-        const db = await getDBConnection(expectedDefaultFile)
-
-        expect(sqlite.open).toHaveBeenCalledWith({
-            filename: expectedDefaultFile,
-            driver: sqlite3.Database
-        })
-
-
-    })
-
-})
-
-
-
+        await expect(query(database, 'SELECT * FROM qa_burndown')).resolves.toEqual([
+            {date: '2026-01-01', qa_review_count: 3, qa_validated_count: 2}
+        ]);
+    });
+});
