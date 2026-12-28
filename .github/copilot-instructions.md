@@ -21,7 +21,7 @@
 ## Node.js code style
 
 - Follow the repository's `package.json`, ESLint/formatter configuration, `.editorconfig`, and nearby code as the source of truth. Node.js repositories here use both CommonJS and ES modules and differ on indentation, quotes, and semicolons; do not impose one project's settings on another.
-- In this repository, use CommonJS (`require` and `module.exports`) to match the package and existing source files. In other repositories, preserve their established module system and avoid mixing module formats without a clear need.
+- Start new Node.js projects with ES modules (ESM). For existing projects, preserve the established module system and avoid mixing formats; in this repository, use CommonJS (`require` and `module.exports`) unless an ESM migration is explicitly requested.
 - Prefer `const`; use `let` only for reassigned bindings and avoid `var`.
 - Use existing naming patterns: camelCase for JavaScript identifiers, and follow the project's file-naming conventions (CLI command files may use kebab-case).
 - Keep comments limited to non-obvious behavior that needs clarification.
