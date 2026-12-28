@@ -10,10 +10,18 @@
 ## Implementing changes
 
 - Before editing, work on a fresh branch dedicated to the requested change, based on the current default branch. Do not reuse a branch for an unrelated task.
-- Write commit messages using the Conventional Commits format (for example, `fix(config): prevent overwriting existing files`).
+- Write commit messages and pull request titles using the Conventional Commits format (for example, `fix(config): prevent overwriting existing files`).
 - Keep commits and pull request changes in human-reviewable chunks: group related changes, and split a larger issue's work into smaller incremental commits when that improves reviewability.
 - Keep each pull request focused on a single atomic issue or independently reviewable outcome; avoid combining unrelated work.
 - Treat authorization for one action narrowly. For example, permission to create a branch does not by itself authorize source edits, commits, or pull requests. If an action is denied, stop that action and its dependent steps; do not retry through a different tool or route.
 - When implementation is authorized, make the smallest change that addresses the verified need. Create or update focused unit tests alongside every code change, including regression coverage for bug fixes, then run the relevant checks.
 - Before opening a pull request, inspect the repository for a pull request template and follow it if present.
 - Report the exact branch, changes, and checks performed. Clearly state anything that was not done or could not be verified.
+
+## Node.js code style
+
+- Follow the repository's `package.json`, ESLint/formatter configuration, `.editorconfig`, and nearby code as the source of truth. Node.js repositories here use both CommonJS and ES modules and differ on indentation, quotes, and semicolons; do not impose one project's settings on another.
+- In this repository, use CommonJS (`require` and `module.exports`) to match the package and existing source files. In other repositories, preserve their established module system and avoid mixing module formats without a clear need.
+- Prefer `const`; use `let` only for reassigned bindings and avoid `var`.
+- Use existing naming patterns: camelCase for JavaScript identifiers, and follow the project's file-naming conventions (CLI command files may use kebab-case).
+- Keep comments limited to non-obvious behavior that needs clarification.
