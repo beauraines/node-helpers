@@ -68,9 +68,8 @@ async function writeFile(filePath,data) {
  * @returns { String[] } of file names
  */
 async function listFiles(directory,extension) {
-  // TODO check for directory existence
   return fs.readdirSync(directory,{withFileTypes: true})
-    .filter(item => !item.isDirectory() && item.name.includes(extension))
+    .filter(item => !item.isDirectory() && (!extension || item.name.endsWith(extension)))
     .map(item => item.name)
 }
 
@@ -149,6 +148,9 @@ function unixTimestampToDate(timestamp) {
  */
  
 function sparkline(data,label,options) {
+  if (!Array.isArray(data) || data.length === 0) {
+    return label ? `${label} [0,0]  0` : ''
+  }
 
   options = {
     coerceData: true,
