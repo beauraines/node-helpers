@@ -87,8 +87,8 @@ async function getAdoApiWithAzCli(configFile) {
 async function getChildWorkItems(workItemAPI, id) {
     let parentWorkItem = await workItemAPI.getWorkItem(id, undefined, undefined, 'Relations');
 
-
-    const childWorkItemIds = parentWorkItem.relations.filter(x => x.attributes.name == 'Child').map((x) => {
+    const relations = parentWorkItem?.relations || [];
+    const childWorkItemIds = relations.filter(x => x.attributes?.name == 'Child').map((x) => {
         return getResourceId(x.url)
     });
 
@@ -112,11 +112,13 @@ async function getDistinctParentWorkItems(workItemAPI, ids) {
     workItems = await Promise.all(workItems)   
 
     let parentIds = workItems.map(wi => {
-        const parent = wi?.relations?.filter(x => x.attributes.name == 'Parent')[0]
+        const parent = wi?.relations?.filter(x => x.attributes?.name == 'Parent')[0]
         return parent ? getResourceId(parent.url) : null
     })
 
-    let parentWorkItems = parentIds.map(parentId => workItemAPI.getWorkItem(parentId,undefined, undefined, 'Relations'))
+    let parentWorkItems = parentIds
+        .filter(parentId => parentId != null)
+        .map(parentId => workItemAPI.getWorkItem(parentId, undefined, undefined, 'Relations'))
     parentWorkItems = await Promise.all(parentWorkItems)
     parentWorkItems = parentWorkItems.filter(x => x!=null)
     
