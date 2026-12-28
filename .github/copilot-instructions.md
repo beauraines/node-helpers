@@ -10,6 +10,9 @@
 ## Implementing changes
 
 - Before editing, work on a fresh branch dedicated to the requested change, based on the current default branch. Do not reuse a branch for an unrelated task.
+- Write commit messages using the Conventional Commits format (for example, `fix(config): prevent overwriting existing files`).
+- Keep commits and pull request changes in human-reviewable chunks: group related changes, and split a larger issue's work into smaller incremental commits when that improves reviewability.
+- Keep each pull request focused on a single atomic issue or independently reviewable outcome; avoid combining unrelated work.
 - Treat authorization for one action narrowly. For example, permission to create a branch does not by itself authorize source edits, commits, or pull requests. If an action is denied, stop that action and its dependent steps; do not retry through a different tool or route.
 - When implementation is authorized, make the smallest change that addresses the verified need. Create or update focused unit tests alongside every code change, including regression coverage for bug fixes, then run the relevant checks.
 - Before opening a pull request, inspect the repository for a pull request template and follow it if present.
