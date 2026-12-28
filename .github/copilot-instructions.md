@@ -11,6 +11,6 @@
 
 - Before editing, work on a fresh branch dedicated to the requested change, based on the current default branch. Do not reuse a branch for an unrelated task.
 - Treat authorization for one action narrowly. For example, permission to create a branch does not by itself authorize source edits, commits, or pull requests. If an action is denied, stop that action and its dependent steps; do not retry through a different tool or route.
-- When implementation is authorized, make the smallest change that addresses the verified need, add focused regression coverage, and run the relevant checks.
+- When implementation is authorized, make the smallest change that addresses the verified need. Create or update focused unit tests alongside every code change, including regression coverage for bug fixes, then run the relevant checks.
 - Before opening a pull request, inspect the repository for a pull request template and follow it if present.
 - Report the exact branch, changes, and checks performed. Clearly state anything that was not done or could not be verified.
