@@ -3,7 +3,7 @@ const os = require('os');
 const helpers = require('./helpers');
 const database = require('./database');
 const path = require('path');
-const { getDBConnection, insert, query, writeToDb } = require('./database');
+const { getDBConnection, insert, query } = require('./database');
 
 const testDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'database-test-'));
 
@@ -91,20 +91,6 @@ describe('database module', () => {
         await expect(query(database, 'SELECT id, name FROM items ORDER BY id')).resolves.toEqual([
             {id: 1, name: 'updated'},
             {id: 2, name: 'second'}
-        ]);
-    });
-
-    it('writes and upserts burndown data in the default database', async () => {
-        const databaseFile = createDatabase('BurnDownStatus.db');
-        const db = await getDBConnection(databaseFile);
-        db.exec('CREATE TABLE qa_burndown (date TEXT PRIMARY KEY, qa_review_count INTEGER, qa_validated_count INTEGER)');
-        db.close();
-
-        await writeToDb({date: '2026-01-01', qa_review_count: 2, qa_validated_count: 1});
-        await writeToDb({date: '2026-01-01', qa_review_count: 3, qa_validated_count: 2});
-
-        await expect(query(databaseFile, 'SELECT * FROM qa_burndown')).resolves.toEqual([
-            {date: '2026-01-01', qa_review_count: 3, qa_validated_count: 2}
         ]);
     });
 });

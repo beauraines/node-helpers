@@ -19,24 +19,6 @@ async function getDBConnection(file) {
     return new DatabaseSync(file);
 }
 
-/**
- * 
- * @param {Object} data The burndown data to be inserted into the Burndown database
- * 
- * @returns {Object} The result of the database running the provided query
- * @deprecated Should be replaced with the insert function
- */
-async function writeToDb(data) {
-    // TODO should take db, query and values as parameters
-    const db = await getDBConnection();
-    const query = `insert into qa_burndown (date, qa_review_count, qa_validated_count) values (?,?,?) on conflict do update set qa_review_count = excluded.qa_review_count, qa_validated_count = excluded.qa_validated_count`;
-    const values = [data.date, data.qa_review_count, data.qa_validated_count];
-    try {
-        return db.prepare(query).run(...values);
-    } finally {
-        db.close();
-    }
-}
 
 /**
  * 
@@ -102,7 +84,6 @@ async function query(database,query) {
 
 module.exports = {
     getDBConnection,
-    writeToDb,
     insert,
     query,
     buildOnConflictStatement
