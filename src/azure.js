@@ -3,6 +3,7 @@ const fs = require('fs');
 const { streamToBuffer } = require('./helpers.js')
 const { BlobServiceClient, StorageSharedKeyCredential:BlobStorageSharedKeyCredential } = require("@azure/storage-blob");
 const { QueueServiceClient ,StorageSharedKeyCredential:QueueStorageSharedKeyCredential } = require("@azure/storage-queue");
+const { pipeline } = require('stream/promises');
 var path = require('path');
 
 /**
@@ -304,9 +305,8 @@ getStorageQueueSignedURL(queueName,options) {
     const blobClient = containerClient.getBlobClient(blobName);
 
     const downloadBlockBlobResponse = await blobClient.download();
-    // TODO add a success and failure test
-    let writer = fs.createWriteStream(file) 
-    downloadBlockBlobResponse.readableStreamBody.pipe(writer)
+    const writer = fs.createWriteStream(file)
+    await pipeline(downloadBlockBlobResponse.readableStreamBody, writer)
     // TODO remove this from this function - separation of concerns, let the caller do the logging
     console.log(`${blobName} downloaded to ${file}`)
 
