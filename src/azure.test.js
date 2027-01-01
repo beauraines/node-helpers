@@ -4,7 +4,7 @@ const AzureStorage  = require('./azure.js')
 const os = require('os');
 const path = require('path');
   
-describe('Azure Storage module', () => {
+describe('Azure Storage unit tests and skipped Azurite integration tests', () => {
 
     it('should be created with default values', () => {
         let azure = new AzureStorage('account','key')
