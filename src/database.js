@@ -56,6 +56,10 @@ async function writeToDb(data) {
  * @returns {array} A not very useful of responses from the individual insert statements
  */
 async function insert(database,table,data,keys) {
+    if (!Array.isArray(data)) {
+        throw new TypeError('data must be an array');
+    }
+
     let db = await getDBConnection(database);
 
     if (!Array.isArray(data) || data.length === 0) {
@@ -73,15 +77,16 @@ async function insert(database,table,data,keys) {
     }
     query = query.concat(';');
     let result = []
-    for (const row of data) {
-        // TODO add try/catch for SQL error errno and code
-        // TODO switch to db.exec() for more meaningful response
-        let response = await db.run(query,Object.values(row));
-        result.push(response);
+    try {
+        for (const row of data) {
+            // TODO switch to db.exec() for more meaningful response
+            let response = await db.run(query,Object.values(row));
+            result.push(response);
+        }
+        return result;
+    } finally {
+        await db.close();
     }
-    await db.close();
-    // TODO clean up result
-    return result;
 }
 
 /**

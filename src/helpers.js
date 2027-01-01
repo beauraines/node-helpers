@@ -149,7 +149,7 @@ function unixTimestampToDate(timestamp) {
  
 function sparkline(data,label,options) {
   if (!Array.isArray(data) || data.length === 0) {
-    return label ? `${label} [0,0]  0` : ''
+    return label ? `${label} [0,0] 0` : ''
   }
 
   options = {
