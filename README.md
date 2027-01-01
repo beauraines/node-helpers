@@ -1,14 +1,52 @@
 # Node Helpers
 
-This is a set of helpers for NodeJS. They're written for quick reuse rather than robust functions or efficiency. For instance, the database functions will create a new database connection every time. This is not efficient, but it makes making the function call simple.
+Node Helpers is a collection of CommonJS utilities for small Node.js applications and automation scripts. It provides focused helpers for Azure Storage and Azure DevOps, Jira, configuration and credentials files, SQLite, command-line arguments, and general-purpose string and file operations.
 
-My use is primarily in quicker one-off scripts that sometimes morph into something long-lasting...
+The package is intended for quick reuse in scripts that may grow into longer-lived tools. Some modules create a new connection or client for each operation to keep individual calls simple.
 
 <a href="https://deepwiki.com/beauraines/node-helpers"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 
 ## Requirements
 
 Node.js 22.13.0 or later is required.
+
+## Modules
+
+| Module | Public API |
+| --- | --- |
+| Module | Documentation |
+| --- | --- |
+| `AzureStorage` | [Azure Storage](docs/azure.md) |
+| `ado` | [Azure DevOps](docs/ado.md) |
+| `cliArguments` | [CLI arguments](docs/cli-arguments.md) |
+| `config` | [Configuration](docs/config.md) |
+| `credentials` | [Credentials](docs/credentials.md) |
+| `database` | [Database](docs/database.md) |
+| `helpers` | [General helpers](docs/helpers.md) |
+| `jira` | [Jira](docs/jira.md) |
+
+## Installation
+
+```shell
+npm install @beauraines/node-helpers
+```
+
+## Usage
+
+The package exports modules from the package entry point:
+
+```javascript
+const {
+  ado,
+  AzureStorage,
+  cliArguments,
+  config,
+  credentials,
+  database,
+  helpers,
+  jira
+} = require('@beauraines/node-helpers')
+```
 
 ## Azure Storage
 
