@@ -16,6 +16,7 @@
 - When a pull request fully resolves an issue, include the closing reference `Resolves #<issue-number>` in its description. Do not add a closing reference unless the pull request actually resolves that issue.
 - Treat authorization for one action narrowly. For example, permission to create a branch does not by itself authorize source edits, commits, or pull requests. If an action is denied, stop that action and its dependent steps; do not retry through a different tool or route.
 - When implementation is authorized, make the smallest change that addresses the verified need. Create or update focused unit tests alongside every code change, including regression coverage for bug fixes, then run the relevant checks.
+- Update documentation for every public API or behavior change. Add or update JSDoc comments on affected functions and classes, and update the README module overview or `docs/api.md` when the public surface, usage, options, or examples change.
 - Before opening a pull request, inspect the repository for a pull request template and follow it if present.
 - Report the exact branch, changes, and checks performed. Clearly state anything that was not done or could not be verified.
 

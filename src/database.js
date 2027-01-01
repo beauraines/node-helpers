@@ -4,9 +4,9 @@ const {fileExists} = require('./helpers');
 const path = require('path');
 
 /**
- * Opens the BurnDownStatus SQLite3 Database
- * @param file file name of the SQLite3 DB. If not provided, defaults to BurnDownStatus.db in the users home
- * @returns SQLite database connection
+ * Opens an existing SQLite database file. If it does not exist, logs an error and exits with status 1.
+ * @param {string} [file] Database path. Defaults to `BurnDownStatus.db` in the user's home directory.
+ * @returns {Promise<DatabaseSync>} SQLite database connection.
  */
 async function getDBConnection(file) {
     file = file ? file : path.join(os.homedir(),'BurnDownStatus.db');
@@ -22,13 +22,13 @@ async function getDBConnection(file) {
 
 /**
  * 
- * Inserts or upserts data into the specified table in the specified database
- * 
- * @param {string} database Path and filename to the SQLite3 DB
- * @param {string} table 
- * @param {array} data array of fields and values to be inserted
- * @param {array} keys Optional array of record keys, if provided will perform an UPSERT
- * @returns {array} A not very useful of responses from the individual insert statements
+ * Inserts rows into a table, optionally updating non-key columns on conflict.
+ * @param {string} database Path to the SQLite database file.
+ * @param {string} table Table name.
+ * @param {Array<object>} data Rows to insert; each row must have the same columns.
+ * @param {string[]} [keys] Conflict-key columns; when supplied, non-key columns are updated.
+ * @returns {Promise<Array<object>>} SQLite run results, one per row.
+ * @throws {TypeError} If `data` is not an array.
  */
 async function insert(database,table,data,keys) {
     if (!Array.isArray(data)) {
@@ -54,10 +54,10 @@ async function insert(database,table,data,keys) {
 }
 
 /**
- * 
- * @param {string} fields Comma separated list of fields from the data
- * @param {array} keys Array of key values for the record, these will be excluded form the UPSERT statement
- * @returns {string} the on conflict statement for an UPSERT based on the fields and keys provide
+ * Builds the update clause used for an insert upsert.
+ * @param {string} fields Comma-separated insert column names.
+ * @param {string[]} keys Column names excluded from the update.
+ * @returns {string} SQLite `ON CONFLICT DO UPDATE` clause.
  */
 function buildOnConflictStatement(fields,keys) {
     fields = fields.split(',');
@@ -72,6 +72,12 @@ function buildOnConflictStatement(fields,keys) {
 
 }
 
+/**
+ * Executes a SQL statement and returns all result rows.
+ * @param {string} database Path to the SQLite database file.
+ * @param {string} query SQL statement to execute.
+ * @returns {Promise<Array<object>>} Result rows.
+ */
 async function query(database,query) {
     const db = await getDBConnection(database);
     try {

@@ -11,10 +11,10 @@ var path = require('path');
  * 
  * @param {string} storageAccountName the name of the storage account
  * @param {string} storageAccountKey the key for the storage account
- * @param {Object} [options]
- * @param {int} [options.tokenExpiry] expiration minutes for SAS tokens, defaults to 60 minutes
- * @param {int} [options.queueMessageTTLSeconds] expiration in seconds for messages written to storage queues, defaults to 3600 (1 hour)
- * @param {string} [options.cloudName] AzureCloud, AzureChinaCloud. AzureUSGovernment, AzureGermanCloud or Azurite for the emulator. Defaults to AzureCloud
+ * @param {Object} [options] Optional storage configuration.
+ * @param {number} [options.tokenExpiry=60] SAS token lifetime in minutes.
+ * @param {number} [options.queueMessageTTLSeconds=3600] Queue message lifetime in seconds.
+ * @param {string} [options.cloudName='AzureCloud'] Azure cloud name or `Azurite` for the emulator.
  */
 class AzureStorage {
 
@@ -33,7 +33,7 @@ class AzureStorage {
    * the Azurite storage emulator is used. 
    * @param {string} service The Azure Storage service, one of `blob`,`queue` or `table`
    * @param {string} cloudName One of AzureCloud, AzureChinaCloud. AzureUSGovernment, AzureGermanCloud or Azurite for the emulator
-   * @returns 
+   * @returns {string} URL for the selected storage service and cloud.
    */
   host(service,cloudName) {
       let port,url;
@@ -79,10 +79,9 @@ class AzureStorage {
    * The response includes the `expiresOn`, `messageId` and `requestId` as well as a status code in 
    * `_response.status`
    * 
-   * @param {string} queueUrl The URL to the storage queue
-   * @param {string} messageContent The message to send to the queue
-   * 
-   * @returns {Object} sendMessageResponse
+   * @param {string} queueName Name of the storage queue.
+   * @param {string} messageContent Message body to send.
+   * @returns {Promise<object|undefined>} Service response with a `status` field, or undefined on failure.
    */
   async sendMessageToQueue(queueName, messageContent) {
     try {
@@ -114,8 +113,8 @@ class AzureStorage {
    * delete the message after processing.
    * 
    * @param {string} queueName The name of the queue
-   * @param {object} options Any options such as `numberOfMessages` or `visibilityTimeout`
-   * @returns {object} The queue messages response
+   * @param {object} [options] Azure receive-message options, such as `numberOfMessages` or `visibilityTimeout`.
+   * @returns {Promise<object>} Queue messages response.
    */
   async getQueueMessages(queueName,options) {
     const queueServiceClient = new QueueServiceClient(
@@ -135,8 +134,8 @@ class AzureStorage {
    * 
    * @param {string} queueName The name of the queue that has the message
    * @param {string} messageId The message id to be deleted
-   * @param {string} popReceipt The popReceipt of teh message to be deleted
-   * @returns object with a nothing really useful
+   * @param {string} popReceipt Pop receipt for the message.
+   * @returns {Promise<object>} Azure delete-message response.
    */
   async deleteQueueMessage(queueName,messageId,popReceipt) {
     const queueServiceClient = new QueueServiceClient(
@@ -153,9 +152,8 @@ class AzureStorage {
   /**
    * Gets the named queues properties, which includes the approximateMessagesCount
    * 
-   * @param {string} queueName 
-   * 
-   * @returns {Object} the queues properties
+   * @param {string} queueName Name of the storage queue.
+   * @returns {Promise<object>} Queue properties, including the approximate message count.
    */
   async getQueueProperties(queueName) {
     const queueServiceClient = new QueueServiceClient(
@@ -172,7 +170,7 @@ class AzureStorage {
   /**
    * Lists storage queues in the  storage account
    * 
-   * @returns Array
+   * @returns {Promise<Array<object>|undefined>} Queue metadata, or undefined if listing fails.
    */
   async listsQueues() {
     try {
@@ -197,9 +195,9 @@ class AzureStorage {
    * Gets a SAS URL for the storage queue
    * .
    * @param {string} queueName The name of the storage queue
-   * @param {object} options Should include `permissions: "raup"` or some combination thereof Any additional options supported. https://docs.microsoft.com/en-us/rest/api/storageservices/constructing-a-service-sas
-   * 
-   * @returns {string} SAS URL for the specified queue
+   * @param {object} options Azure queue SAS options; must include `permissions`. Expiration defaults to `tokenExpiry`.
+   * @returns {Promise<string>} SAS URL for the specified queue.
+   * @throws {Error} If the SAS options do not include permissions or expiration.
    */
 getStorageQueueSignedURL(queueName,options) {
   const queueServiceClient = new QueueServiceClient(
@@ -229,7 +227,7 @@ getStorageQueueSignedURL(queueName,options) {
    * 
    * @param {string} containerName The name of the parent container for the blob
    * @param {string} blobName The name of the blob to generate the token
-   * @returns {string} the signed URL for the blob
+   * @returns {Promise<string>} Read-only signed URL for the blob.
    */
   async generateBlobSignedUrl(containerName, blobName) {
 
@@ -256,9 +254,9 @@ getStorageQueueSignedURL(queueName,options) {
   /**
    * Uploads a local file to an Azure container as a blob. 
    * 
-   * @param {string} containerName the container to which the file will be uploaded
-   * @param {string} file The path the the local file to upload to the container
-   * @returns {boolean} Success or failure to upload
+   * @param {string} containerName Container to which the file will be uploaded.
+   * @param {string} file Path to the local file.
+   * @returns {Promise<boolean>} True when upload succeeds; false when upload fails.
    */
   async uploadBlobFromFile(containerName,file) {
     const blobServiceClient = new BlobServiceClient(
@@ -292,9 +290,10 @@ getStorageQueueSignedURL(queueName,options) {
   /**
    * Downloads a blob to a local file
    * 
-   * @param {string} containerName the name of the container to download the blob from
-   * @param {string} blob The blob to download
-   * @param {string} file The path to the location to write the file
+   * @param {string} containerName Name of the container containing the blob.
+   * @param {string} blobName Name of the blob to download.
+   * @param {string} file Local destination path.
+   * @returns {Promise<void>} Resolves when the file has been written.
    */
   async downloadBlobToFile(containerName,blobName,file) {
     const blobServiceClient = new BlobServiceClient(
@@ -318,7 +317,7 @@ getStorageQueueSignedURL(queueName,options) {
    * 
    * @param {string} containerName the container to get the blob from
    * @param {string} blobName the name of the blob to get
-   * @returns {string} the downloaded blob as 
+   * @returns {Promise<string>} Downloaded blob content as text.
    */
   async getBlob(containerName,blobName) {
     const blobServiceClient = new BlobServiceClient(
@@ -345,7 +344,7 @@ getStorageQueueSignedURL(queueName,options) {
    * 
    * @param {string} containerName the container to get the blob from
    * @param {string} blobName the name of the blob to get
-   * @returns {Buffer} the downloaded blob as 
+   * @returns {Promise<Buffer>} Downloaded blob content.
    */
   async getBinaryBlob(containerName,blobName) {
     const blobServiceClient = new BlobServiceClient(
@@ -366,8 +365,8 @@ getStorageQueueSignedURL(queueName,options) {
   /**
    * Lists the blobs in a specified container, returning an array of the BlobItem object
    * 
-   * @param {string} containerName 
-   * @returns Blob[] 
+   * @param {string} containerName Name of the container to list.
+   * @returns {Promise<Array<object>>} Blob metadata items.
    */
   async listBlobs(containerName) {
     const blobServiceClient = new BlobServiceClient(

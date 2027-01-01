@@ -4,8 +4,8 @@ const gunzip = require('gunzip-maybe');
 
 /**
  * Converts a string to Title Case, using whitespace as the delimiter
- * @param {String} str String to convert
- * @returns The string converted to title case
+ * @param {string} str String to convert.
+ * @returns {string} Text converted to title case.
  */
 function toTitleCase(str) {
     return str.replace(
@@ -16,6 +16,11 @@ function toTitleCase(str) {
     );
 }
 
+/**
+ * Converts text to uppercase snake case.
+ * @param {string} str Text to convert.
+ * @returns {string} Uppercase snake-case text.
+ */
 const toUpperSnakeCase = (str) => {
     return str
         .replace(/([a-z])([A-Z])/g, '$1_$2') // Add underscore before capital letters
@@ -26,8 +31,8 @@ const toUpperSnakeCase = (str) => {
 
 /**
  * Removes newline characters \r and/or \n from a string
- * @param {string} string to remove newlines from
- * @returns string
+ * @param {string} string Text to remove newlines from.
+ * @returns {string} Text without carriage returns or line feeds.
  */
 function stripNewLines(string) {
   return string.replace(/\r|\n/g, '');
@@ -35,37 +40,37 @@ function stripNewLines(string) {
 
 /**
  * Checks to see if the specified file exists
- * @param {string} filePath fully qualified path and filename 
- * @returns Boolean
+ * @param {string} filePath Path to check.
+ * @returns {Promise<boolean>} Whether the path exists.
  */
 async function fileExists(filePath) {
     return fs.existsSync(filePath);
 }
 
 /**
- * Asynchronously reads the entire file contents and returns it.
- * @param {string} filePath fully qualified path and filename
- * @returns any
+ * Reads the file as UTF-8 text. The returned promise wraps a synchronous file read.
+ * @param {string} filePath Path to the file.
+ * @returns {Promise<string>} File contents.
  */
 async function readFile(filePath) {
   return fs.readFileSync(filePath,{ encoding: 'utf8', flag: 'r' });
 }
 
 /**
- * Asynchronously writes input to filename.
- * @param {string} filePath fully qualified path and filename
- * @returns any
+ * Writes UTF-8 data to a file. The returned promise wraps a synchronous file write.
+ * @param {string} filePath Path to the file.
+ * @param {string} data Text to write.
+ * @returns {Promise<void>} Resolves after the write.
  */
 async function writeFile(filePath,data) {
   return fs.writeFileSync(filePath,data,{ encoding: 'utf8' });
 }
 
 /**
- * Asynchronously reads the contents of a directory and returns the filenames as an array. Optionally, 
- * filters by the extension
- * @param {String} directory Path to the directory
- * @param {String | null} extension optional file extension to filter for
- * @returns { String[] } of file names
+ * Lists files in a directory, optionally filtering by filename suffix.
+ * @param {string} directory Directory path.
+ * @param {string} [extension] Optional suffix used to filter filenames.
+ * @returns {Promise<string[]>} Matching file names (directories are excluded).
  */
 async function listFiles(directory,extension) {
   return fs.readdirSync(directory,{withFileTypes: true})
@@ -74,14 +79,11 @@ async function listFiles(directory,extension) {
 }
 
 /**
- * Groups an array by specified properties and sums other specified properties
- * 
- * https://stackoverflow.com/questions/46794232/group-objects-by-multiple-properties-in-array-then-sum-up-their-values
- * 
- * @param {Array} arr Array of Objects to aggregate
- * @param {Array} groupKeys keys to group by
- * @param {Array} sumKeys keys of properties to sum by
- * @returns Array of Objects
+ * Groups objects by selected properties and sums selected numeric properties.
+ * @param {Array<object>} arr Objects to aggregate.
+ * @param {string[]} groupKeys Property names used to form groups.
+ * @param {string[]} sumKeys Numeric property names to sum.
+ * @returns {Array<object>} Aggregated objects.
  */
  function groupAndSum(arr, groupKeys, sumKeys){
   return Object.values(
@@ -98,16 +100,15 @@ async function listFiles(directory,extension) {
 /**
  * Returns the current unix timestamp in seconds
  * 
- * @returns Number
+ * @returns {number} Current Unix timestamp in seconds.
  */
 function unixTimestamp() {
   return Math.floor(Date.now() / 1000)
 }
 
 /**
- * Returns unix timestamp in milliseconds
- * 
- * @returns Number
+ * Returns the current time in milliseconds since the Unix epoch.
+ * @returns {number} Current epoch time in milliseconds.
  */
 function getEpochMillis() {
   return Date.now()
@@ -116,8 +117,8 @@ function getEpochMillis() {
 /**
  * Coverts a unix timestamp to an ISO-8601 date string.
  * 
- * @param {number} timestamp A unix timestamp
- * @returns String ISO-8601 formatted date
+ * @param {number} timestamp Unix timestamp in seconds.
+ * @returns {string} ISO-8601 date string.
  */
 function unixTimestampToDate(timestamp) {
   return (new Date(timestamp * 1000)).toISOString()
@@ -140,11 +141,10 @@ function unixTimestampToDate(timestamp) {
  * coerceData: true, // coerces the minimum value to zero 
  * }
  * 
- * @param {array} data Array of values to plot in the sparkline
- * @param {string} label Text to display before sparkline, if empty or null, will not display any labels
- * @param {object} options Optional options for display, e.g display min,max,last, range coercion
- * 
- * @returns 
+ * @param {number[]} data Numeric values to plot.
+ * @param {string} [label] Optional label; when provided, the output includes minimum, maximum, and last values.
+ * @param {{coerceData?: boolean}} [options] Set `coerceData` to subtract the minimum from each plotted value (default: true).
+ * @returns {string} Text sparkline, or an empty/default labeled value when data is empty.
  */
  
 function sparkline(data,label,options) {
@@ -185,8 +185,8 @@ function sparkline(data,label,options) {
  * Given a RESTful url e.g. https://www.example.com/app/#list/44719910/959889147?id=12234&363636=334' 
  * this function will return the resource ID, ignoring the query parameters
  * 
- * @param {string} url The URL to find the resource or last part of the routing
- * @returns string
+ * @param {string} url URL containing the resource ID.
+ * @returns {string} Last path component before the query string.
  */
 const getResourceId = (url) => {
   let queryStringStart = url.lastIndexOf('?')
@@ -199,7 +199,11 @@ const getResourceId = (url) => {
 }
 
 
-// [Node.js only] A helper method used to read a Node.js readable stream into a Buffer
+/**
+ * Reads a Node.js readable stream into a Buffer.
+ * @param {NodeJS.ReadableStream} readableStream Stream to read.
+ * @returns {Promise<Buffer>} Stream contents.
+ */
 async function streamToBuffer(readableStream) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -215,11 +219,20 @@ async function streamToBuffer(readableStream) {
   });
 }
 
-// Function to decompress a gzipped file and return a stream
+/**
+ * Creates a readable stream that decompresses a gzipped file.
+ * @param {string} filePath Path to the compressed file.
+ * @returns {NodeJS.ReadableStream} Decompressed file stream.
+ */
 const decompressFile = (filePath) => {
   return fs.createReadStream(filePath).pipe(gunzip());
 };
 
+/**
+ * Waits for the specified number of milliseconds.
+ * @param {number} milliseconds Delay duration.
+ * @returns {Promise<void>} Resolves after the delay.
+ */
 const sleep = async (milliseconds) => {
   return new Promise(resolve => setTimeout(resolve, milliseconds))
 }

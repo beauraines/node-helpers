@@ -4,12 +4,11 @@ const {homedir} = require('os');
 const path = require('path');
 
 /**
- * Reads the specified config file from the users home directory
- * 
- * @param {string} configFile file name for the JSON config file, from the users home directory
- * 
- * @throws {Config file not found. You must create one using the config command}
- * @returns {object} the configuration object
+ * Reads and parses a JSON config file from the user's home directory.
+ * @param {string} configFile Filename relative to the user's home directory.
+ * @returns {Promise<object>} Parsed configuration.
+ * @throws {Error} If the file does not exist.
+ * @throws {SyntaxError} If the file does not contain valid JSON.
  */
 const readConfig = async (configFile) => {
     configFile = path.join(homedir(),configFile)
@@ -29,12 +28,11 @@ const readConfig = async (configFile) => {
  * Validates the config file to ensure that it has all of the required properties specified. This 
  * is only schema validation, it does not check if the properties are valid values or data types.
  * 
- * @param {string} configFile file name for the JSON config file, from the users home directory
- * @param {Array} configProps an array of properties that defines a valid config file
- * 
- * @throws {Configuration file not found}
- * @throws {Invalid configuration file}
- * @returns {boolean} 
+ * @param {string} configFile Filename relative to the user's home directory.
+ * @param {string[]} configProps Required property names.
+ * @returns {Promise<boolean>} True when the file exists and every required property is truthy.
+ * @throws {Error} If the file is missing or a required property is absent or falsy.
+ * @throws {SyntaxError} If the file does not contain valid JSON.
  */
 const validateConfig = async (configFile, configProps) => {
     configFile = path.join(homedir(),configFile)
@@ -55,15 +53,11 @@ const validateConfig = async (configFile, configProps) => {
 }
 
 /**
- * Creates a boilerplate config file in the user's home directory
- * 
- * @param {string} configFile file name for the JSON config file, from the users home directory
- * @param {Array} configProps an array of properties that defines a valid config file
- * 
- * @returns {string} Fully qualified path to configuration file
- * 
- * @throws {error} if the file already exists
- * 
+ * Creates a JSON config template in the user's home directory without overwriting a file.
+ * @param {string} configFile Filename relative to the user's home directory.
+ * @param {string[]} configProps Property names to include with empty-string values.
+ * @returns {Promise<string>} Full path to the created config file.
+ * @throws {Error} If a file with the same path already exists.
  */
 const createConfig = async (configFile,configProps) => {
     configFile = path.join(homedir(),configFile)

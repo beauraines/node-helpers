@@ -2,10 +2,11 @@ const fs = require('fs');
 const {fileExists} = require('./helpers');
 
 /**
- * Reads a file for credentials and validates that the file has the required attributes. 
- * It will throw an error and EXIT if the file is not found or the file does not pass validation.
- * @param {string} file the fully qualified path and file to the credentials file
- * @returns Object containing the validated credentials
+ * Reads a JSON credentials file and validates that it includes the required token property.
+ * Missing or invalid credentials are logged and terminate the process with status 1.
+ * @param {string} file Fully qualified path to the credentials file.
+ * @returns {Promise<object|undefined>} Parsed credentials when valid; undefined if process exit is intercepted.
+ * @throws {SyntaxError} If the file does not contain valid JSON.
  */
 async function getCredentials(file) {
     const filePath = `${file}`
@@ -27,9 +28,9 @@ async function getCredentials(file) {
 }
 
 /**
- * Validates that the credentials include the token property
- * @param {Object} credentials The credentials object
- * @returns Boolean
+ * Validates that the credentials include a token property.
+ * @param {object} credentials Credentials to validate.
+ * @returns {Promise<boolean>} True when the token property is present.
  */
 async function validateCredentials(credentials){
     // TODO include the properties array as a parameter

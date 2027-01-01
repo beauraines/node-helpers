@@ -9,8 +9,7 @@
  * returns
  * `[ 'beau', '42' ]`
  * 
- *  * 
- * @returns Array 
+ * @returns {string[]} Positional command-line arguments.
  */
 const getParameters = () => {
     // process.argv is an array where:
@@ -35,7 +34,7 @@ const getParameters = () => {
  * { age: '42', name: 'Beau' }
  * 
  * 
- * @returns Object
+ * @returns {Object<string, string|boolean>} Named arguments and their string values or `true` for flags.
  */
 const getNamedArguments = () => {
     const args = {};

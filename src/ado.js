@@ -12,6 +12,13 @@ const exec = util.promisify(require('child_process').exec)
 // get workitems
 // update work items
 
+/**
+ * Creates Azure DevOps work and work-item clients from a home-directory config file.
+ * The file must provide `org`, `token`, `project`, and `team` values.
+ * @param {string} configFile Config filename relative to the user's home directory.
+ * @returns {Promise<{workAPI: object, workItemAPI: object, teamContext: object, config: object}>}
+ * API clients, the team context, and parsed config.
+ */
 async function getAdoApi(configFile) {
 	const config = await readConfig(configFile)
 
@@ -44,6 +51,10 @@ async function getAdoApi(configFile) {
  *
  * Usage: ensure the user has run `az login` and that `az` is available in PATH.
  * Returns an object with `{ workAPI, workItemAPI, teamContext, config }`.
+ * @param {string} configFile Config filename relative to the user's home directory.
+ * @returns {Promise<{workAPI: object, workItemAPI: object, teamContext: object, config: object}>}
+ * API clients, the team context, and config with the retrieved token.
+ * @throws {Error} If the Azure CLI command fails or returns no access token.
  */
 async function getAdoApiWithAzCli(configFile) {
     const config = await readConfig(configFile)
@@ -84,6 +95,12 @@ async function getAdoApiWithAzCli(configFile) {
     }
 }
 
+/**
+ * Gets the direct child work items linked to a parent work item.
+ * @param {object} workItemAPI Azure DevOps work-item tracking API client.
+ * @param {number|string} id Parent work-item ID.
+ * @returns {Promise<Array<object>>} Child work items.
+ */
 async function getChildWorkItems(workItemAPI, id) {
     let parentWorkItem = await workItemAPI.getWorkItem(id, undefined, undefined, 'Relations');
 
@@ -99,11 +116,10 @@ async function getChildWorkItems(workItemAPI, id) {
 }
 
 /**
- * Gets array of distinct parent items when passed an array of work-item IDs
- * 
- * @param {WorkItemAPI} workItemAPI 
- * @param {Array} ids The array of work-items of which to find the distinct parents
- * @returns WorkItems[] Array of distinct parent work itesm
+ * Gets the distinct parent work items associated with the supplied work-item IDs.
+ * @param {object} workItemAPI Azure DevOps work-item tracking API client.
+ * @param {Array<number|string>} ids Work-item IDs whose parents should be retrieved.
+ * @returns {Promise<Array<object>>} Distinct parent work items.
  */
 async function getDistinctParentWorkItems(workItemAPI, ids) {
     let workItems = ids.map(id => {
@@ -131,6 +147,13 @@ async function getDistinctParentWorkItems(workItemAPI, ids) {
 }
 
 
+/**
+ * Makes an authenticated GET request to an Azure DevOps REST endpoint.
+ * @param {string} url Azure DevOps REST endpoint URL.
+ * @param {string} username Username used for Basic authentication.
+ * @param {string} token Personal access token.
+ * @returns {Promise<object|undefined>} Parsed JSON response, or undefined if the request fails.
+ */
 // TODO do something different about how to Auth
 async function callRestApi(url, username, token) {
     // console.log(url) // Only display this in verbose mode
