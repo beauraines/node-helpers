@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file by [Release Please](https://github.com/googleapis/release-please).
 
+## [5.4.55](https://github.com/beauraines/node-helpers/compare/v5.4.54...v5.4.55) (2027-01-01)
+
+
+### Bug Fixes
+
+* **azure:** await blob download completion ([a4ee1fa](https://github.com/beauraines/node-helpers/commit/a4ee1fa3e2ddd99642ece483fa090148dd9f0af0))
+* **config:** validate all required properties ([fb37fe9](https://github.com/beauraines/node-helpers/commit/fb37fe965db1b1bb5c9bee1a96749a25df3b9621))
+* **credentials:** stop after mocked process exit ([14abc99](https://github.com/beauraines/node-helpers/commit/14abc9901aace546a6ea7081dd19f2b7535afca7))
+* **database:** await inserts and close connections ([1556e68](https://github.com/beauraines/node-helpers/commit/1556e68dfc73eaaa7ad1468bc33e1137dbf10a6a))
+* **deps:** bump js-yaml ([#266](https://github.com/beauraines/node-helpers/issues/266)) ([dfdb162](https://github.com/beauraines/node-helpers/commit/dfdb162983eb9598a887cddce5cdc328bba654cb))
+* **helpers:** handle empty sparklines and extensions ([3108594](https://github.com/beauraines/node-helpers/commit/31085940d8a5217ce0495fe18727f367edcbdd36))
+
 ## [5.4.54](https://github.com/beauraines/node-helpers/compare/v5.4.53...v5.4.54) (2026-12-28)
 
 

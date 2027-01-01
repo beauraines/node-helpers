@@ -49,6 +49,10 @@ async function writeToDb(data) {
  * @returns {array} A not very useful of responses from the individual insert statements
  */
 async function insert(database,table,data,keys) {
+    if (!Array.isArray(data)) {
+        throw new TypeError('data must be an array');
+    }
+  
     const db = await getDBConnection(database);
     try {
         const fields = Object.keys(data[0]).toString();
@@ -63,7 +67,7 @@ async function insert(database,table,data,keys) {
         const statement = db.prepare(query);
         return data.map(row => statement.run(...Object.values(row)));
     } finally {
-        db.close();
+        await db.close();
     }
 }
 
@@ -100,5 +104,6 @@ module.exports = {
     getDBConnection,
     writeToDb,
     insert,
-    query
+    query,
+    buildOnConflictStatement
 }

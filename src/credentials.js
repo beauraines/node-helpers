@@ -12,6 +12,7 @@ async function getCredentials(file) {
     if (! await fileExists(filePath))  {
         console.error(`Credentials file not found: ${filePath}`);
         process.exit(1);
+        return;
     } 
     let credentials = fs.readFileSync(filePath,
         { encoding: 'utf8', flag: 'r' });
@@ -19,6 +20,7 @@ async function getCredentials(file) {
     if (! await validateCredentials(credentials))  {
         console.error(`Invalid credentials file ${filePath}`);
         process.exit(1);
+        return;
     } 
 
     return credentials;

@@ -46,10 +46,7 @@ const validateConfig = async (configFile, configProps) => {
         { encoding: 'utf8', flag: 'r' });
     config = JSON.parse(config);
     // Check for properties
-    let validConfig = true
-    for (const key of configProps) {
-        validConfig = config[key] ? true : false
-    }
+    const validConfig = configProps.every(key => Boolean(config?.[key]))
 
     if (!validConfig) {
         throw Error('Invalid configuration file')
