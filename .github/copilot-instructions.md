@@ -9,7 +9,7 @@
 
 ## Implementing changes
 
-- Before editing, work on a fresh branch dedicated to the requested change, based on the current default branch. Do not reuse a branch for an unrelated task.
+- Before editing, use the current branch when it is clearly intended for the requested change or the user explicitly asks you to work in it. Otherwise, work on a fresh branch dedicated to the requested change, based on the current default branch. Do not reuse a branch for an unrelated task.
 - Write commit messages and pull request titles using the Conventional Commits format (for example, `fix(config): prevent overwriting existing files`).
 - Keep commits and pull request changes in human-reviewable chunks: group related changes, and split a larger issue's work into smaller incremental commits when that improves reviewability.
 - Keep each pull request focused on a single atomic issue or independently reviewable outcome; avoid combining unrelated work.

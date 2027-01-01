@@ -6,6 +6,9 @@ My use is primarily in quicker one-off scripts that sometimes morph into somethi
 
 <a href="https://deepwiki.com/beauraines/node-helpers"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 
+## Requirements
+
+Node.js 22.13.0 or later is required.
 
 ## Azure Storage
 
