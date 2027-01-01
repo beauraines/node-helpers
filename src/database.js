@@ -62,7 +62,7 @@ async function insert(database,table,data,keys) {
 
     let db = await getDBConnection(database);
 
-    if (data.length === 0) {
+    if (!Array.isArray(data) || data.length === 0) {
         await db.close();
         return [];
     }
