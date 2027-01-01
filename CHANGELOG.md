@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file by [Release Please](https://github.com/googleapis/release-please).
 
+## [6.0.1](https://github.com/beauraines/node-helpers/compare/v6.0.0...v6.0.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **database:** removes deprecated writeToDB function ([212fb6a](https://github.com/beauraines/node-helpers/commit/212fb6af1f0caf21e2d9e705c163d4d7121e140a))
+
 ## [6.0.0](https://github.com/beauraines/node-helpers/compare/v5.4.55...v6.0.0) (2027-01-01)
 
 
