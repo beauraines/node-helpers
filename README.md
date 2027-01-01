@@ -12,8 +12,6 @@ Node.js 22.13.0 or later is required.
 
 ## Modules
 
-| Module | Public API |
-| --- | --- |
 | Module | Documentation |
 | --- | --- |
 | `AzureStorage` | [Azure Storage](docs/azure.md) |
