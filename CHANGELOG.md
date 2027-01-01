@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file by [Release Please](https://github.com/googleapis/release-please).
 
+## [6.0.0](https://github.com/beauraines/node-helpers/compare/v5.4.55...v6.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* Move database module to native SQLite ([#262](https://github.com/beauraines/node-helpers/issues/262))
+
+### Features
+
+* Move database module to native SQLite ([#262](https://github.com/beauraines/node-helpers/issues/262)) ([063c939](https://github.com/beauraines/node-helpers/commit/063c939d0fc4ab311ed9fad6760ee99c5a02c18e))
+
 ## [5.4.55](https://github.com/beauraines/node-helpers/compare/v5.4.54...v5.4.55) (2027-01-01)
 
 
