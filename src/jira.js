@@ -2,11 +2,11 @@
 const fetch = require('node-fetch');
 
 /**
- * Converts an email and password to a base64 encoded string to be used as a Bearer token. 
- * NB: This only converts the string and does not pre-pend Bearer
- * @param {string} email email address
- * @param {string} token access token or password
- * @returns String
+ * Encodes an email and token as a Base64 value for HTTP Basic authentication.
+ * This function does not add the `Basic` authorization prefix.
+ * @param {string} email Email address.
+ * @param {string} token Access token or password.
+ * @returns {string} Base64-encoded `email:token` value.
  */
 function credentialsToToken(email,token) {
      
@@ -15,11 +15,13 @@ function credentialsToToken(email,token) {
 }
 
 /**
- * Gets up to 100 issues by JQL query, retuning the "key","summary","status","statusCategory",
- * "labels","parent","project","customfield_10013" 
- * @param {string} jql A valid JQL statement, NB: any quotation marks should be single quotes
- * @param {object} credentials A object at least with the property `bearerToken`
- * @returns Object
+ * Searches Jira using JQL and fetches additional pages when more than 100 issues match.
+ * Each result requests the fields `key`, `summary`, `status`, `statusCategory`, `labels`,
+ * `parent`, `project`, and `customfield_10013`.
+ * @param {string} jql Valid Jira Query Language statement.
+ * @param {{domain: string, bearerToken: string}} credentials Jira site domain and Base64 Basic-auth value.
+ * @returns {Promise<object>} Jira search response with all retrieved issues.
+ * @throws {Error} If a Jira search request returns a non-success status.
  */
 async function getIssuesByJql(jql,credentials) {
     let {domain } = credentials;
@@ -103,10 +105,11 @@ async function getIssuesByJql(jql,credentials) {
 }
 
 /**
- * Gets up to 100 Jira issues that belong to the specified Epic
- * @param {string} epic Epic Key, e.g. CEC-3360
- * @param {Object} credentials An object with at least the `bearerToken` property
- * @returns Object
+ * Gets up to 100 Jira issues that belong to the specified epic.
+ * @param {string} epic Epic issue key, such as `CEC-3360`.
+ * @param {{domain: string, bearerToken: string}} credentials Jira site domain and Base64 Basic-auth value.
+ * @returns {Promise<object>} Jira Agile API response.
+ * @throws {Error} If Jira returns a non-success status.
  */
 async function getIssuesForEpic(epic,credentials) {
     let {domain } = credentials;
@@ -130,10 +133,10 @@ async function getIssuesForEpic(epic,credentials) {
 }
 
 /**
- * gets data from any Jira API end point
- * @param {string} url Jira API Endpoint
- * @param {object} credentials the credentials object, with email and token
- * @returns Object
+ * Gets JSON data from a Jira API endpoint.
+ * @param {string} url Jira API path relative to the site root, without a leading slash.
+ * @param {{domain: string, email: string, token: string}} credentials Jira site domain and user credentials.
+ * @returns {Promise<object|undefined>} Parsed JSON response, or undefined if the request fails.
  */
 async function getJiraData(url,credentials) {
     let {domain, email, token} = credentials;
